@@ -1,10 +1,10 @@
 package pl.gymclub.domain;
 
+import static java.lang.String.format;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Objects;
-
-import static java.lang.String.format;
 
 public record ClassTime(LocalDateTime start, Duration duration) {
 
@@ -12,7 +12,8 @@ public record ClassTime(LocalDateTime start, Duration duration) {
         Objects.requireNonNull(start, "Początek zajęć nie może być pusty");
         Objects.requireNonNull(duration, "Czas trwania zajęć nie może być pusty");
         if (duration.isZero() || duration.isNegative()) {
-            throw new IllegalArgumentException(format("Czas trwania musi być dodatni: %s", duration));
+            throw new IllegalArgumentException(
+                    format("Czas trwania musi być dodatni: %s", duration));
         }
     }
 

@@ -54,8 +54,7 @@ class MemberTest {
         Member first = new Member(ID, "Jan Kowalski", false);
         Member second = new Member(ID, "Anna Nowak", true);
 
-        assertThat(first).isEqualTo(second)
-                .hasSameHashCodeAs(second);
+        assertThat(first).isEqualTo(second).hasSameHashCodeAs(second);
     }
 
     @Test

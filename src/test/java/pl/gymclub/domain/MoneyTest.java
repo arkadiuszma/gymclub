@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -64,7 +63,8 @@ class MoneyTest {
         Money smaller = Money.of("5.00");
         Money larger = Money.of("5.01");
 
-        assertThatThrownBy(() -> smaller.subtract(larger)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> smaller.subtract(larger))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

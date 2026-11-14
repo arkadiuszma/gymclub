@@ -11,8 +11,7 @@ class MemberIdTest {
     @Test
     @DisplayName("Brak identyfikatora zwraca błąd")
     void nullValueIsRejected() {
-        assertThatThrownBy(() -> new MemberId(null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new MemberId(null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test

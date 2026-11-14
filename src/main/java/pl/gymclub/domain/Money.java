@@ -1,11 +1,10 @@
 package pl.gymclub.domain;
 
+import static java.lang.String.format;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
-
-import static java.lang.String.format;
-
 
 public record Money(BigDecimal amount) {
 
@@ -41,4 +40,3 @@ public record Money(BigDecimal amount) {
         return amount + " zł";
     }
 }
-

@@ -1,9 +1,9 @@
 package pl.gymclub.domain;
 
+import static java.lang.String.format;
+
 import java.time.LocalDate;
 import java.util.Objects;
-
-import static java.lang.String.format;
 
 public record ValidityPeriod(LocalDate from, LocalDate to) {
 
@@ -12,7 +12,8 @@ public record ValidityPeriod(LocalDate from, LocalDate to) {
         Objects.requireNonNull(to, "Data końca okresu nie może być pusta");
         if (to.isBefore(from)) {
             throw new IllegalArgumentException(
-                    format("Data końca okresu nie może być wcześniejsza niż data początku okresu (od %s, do %s)",
+                    format(
+                            "Data końca okresu nie może być wcześniejsza niż data początku okresu (od %s, do %s)",
                             from, to));
         }
     }
