@@ -10,7 +10,8 @@ import java.util.Set;
 
 /**
  * Zajęcia grupowe mają ograniczoną liczbą miejsc. Agregat pilnuje limitu miejsc i tego, że członek
- * nie zapisze się dwa razy. Porównanie zajęć grupowych opiera się wyłącznie na identyfikatorze
+ * nie zapisze się dwa razy. Po przekraczaniu liczby wolnych miejsc członek zostaje zapisany na
+ * listę oczekującą. Porównanie zajęć grupowych opiera się wyłącznie na identyfikatorze
  * dziedziczącym z {@link Entity}. Pola z danymi celowo nie biorą udziału w equals.
  */
 @SuppressWarnings("java:S2160")
@@ -19,6 +20,7 @@ public class ClassSession extends Entity<ClassSessionId> {
     private final ClassTime time;
     private final int capacity;
     private final Set<MemberId> enrolled = new LinkedHashSet<>();
+    private final Set<MemberId> waiting = new LinkedHashSet<>();
 
     public ClassSession(ClassSessionId id, String name, ClassTime time, int capacity) {
         super(id);
@@ -59,7 +61,11 @@ public class ClassSession extends Entity<ClassSessionId> {
         return List.copyOf(enrolled);
     }
 
-    public void enroll(MemberId memberId, LocalDateTime now) {
+    public List<MemberId> waitingList() {
+        return List.copyOf(waiting);
+    }
+
+    public EnrollmentResult enroll(MemberId memberId, LocalDateTime now) {
         Objects.requireNonNull(memberId, "Członek nie może być pusty");
         if (time.hasStartedBy(now)) {
             throw new ClassAlreadyStartedException(time.start());
@@ -67,9 +73,14 @@ public class ClassSession extends Entity<ClassSessionId> {
         if (enrolled.contains(memberId)) {
             throw new AlreadyEnrolledException();
         }
+        if (waiting.contains(memberId)) {
+            throw new AlreadyOnWaitingListException();
+        }
         if (freeSpots() == 0) {
-            throw new NoFreeSpotsException(name);
+            waiting.add(memberId);
+            return EnrollmentResult.WAITING_LIST;
         }
         enrolled.add(memberId);
+        return EnrollmentResult.ENROLLED;
     }
 }
