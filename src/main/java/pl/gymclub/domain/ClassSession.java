@@ -83,4 +83,8 @@ public class ClassSession extends Entity<ClassSessionId> {
         enrolled.add(memberId);
         return EnrollmentResult.ENROLLED;
     }
+
+    public CancellationOutcome cancel(MemberId memberId, LocalDateTime now) {
+        throw new UnsupportedOperationException("Jeszcze nie zaimplementowano");
+    }
 }

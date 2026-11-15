@@ -1,0 +1,61 @@
+package pl.gymclub.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ClassSessionCancellationTest {
+    private static final LocalDateTime START = LocalDateTime.of(2026, 3, 10, 18, 0);
+    private static final ClassTime TIME = new ClassTime(START, Duration.ofHours(1));
+    private static final LocalDateTime ENROLLMENT_TIME = START.minusDays(2);
+
+    private static ClassSession sessionWithMember(MemberId member) {
+        ClassSession session = new ClassSession(ClassSessionId.generate(), "Joga", TIME, 10);
+        session.enroll(member, ENROLLMENT_TIME);
+        return session;
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {180, 120})
+    @DisplayName("Anulowanie co najmniej 2 godziny przed rozpoczęciem jest w terminie")
+    void cancellingAtLeastTwoHoursBeforeStartIsOnTime(long minutesBeforeStart) {
+        MemberId member = MemberId.generate();
+        ClassSession session = sessionWithMember(member);
+        LocalDateTime now = START.minusMinutes(minutesBeforeStart);
+
+        CancellationOutcome outcome = session.cancel(member, now);
+
+        assertThat(outcome).isEqualTo(CancellationOutcome.ON_TIME);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {119, 60, 1})
+    @DisplayName("Anulowanie mniej niż 2 godziny przed rozpoczęciem jest spóźnione")
+    void cancellingLessThanTwoHoursBeforeStartIsLate(long minutesBeforeStart) {
+        MemberId member = MemberId.generate();
+        ClassSession session = sessionWithMember(member);
+        LocalDateTime now = START.minusMinutes(minutesBeforeStart);
+
+        CancellationOutcome outcome = session.cancel(member, now);
+
+        assertThat(outcome).isEqualTo(CancellationOutcome.LATE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {180, 60})
+    @DisplayName("Anulowanie usuwa członka z zajęć i zwalnia miejsce")
+    void cancellingRemovesMemberAndFreesSpot(long minutesBeforeStart) {
+        MemberId member = MemberId.generate();
+        ClassSession session = sessionWithMember(member);
+        LocalDateTime now = START.minusMinutes(minutesBeforeStart);
+
+        session.cancel(member, now);
+
+        assertThat(session.isEnrolled(member)).isFalse();
+        assertThat(session.freeSpots()).isEqualTo(10);
+    }
+}

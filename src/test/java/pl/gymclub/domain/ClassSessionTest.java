@@ -22,8 +22,7 @@ class ClassSessionTest {
     }
 
     @Test
-    @DisplayName(
-            "Zajęcia zachowują podane dane i na początku nie mają zapisanych ani oczekujących osób")
+    @DisplayName("Nowe zajęcia zachowują podane dane i nie mają zapisanych ani oczekujących osób")
     void sessionKeepsGivenDataAndStartsEmpty() {
         ClassSession session = newSession(10);
 
