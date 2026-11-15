@@ -2,6 +2,7 @@ package pl.gymclub.domain;
 
 import static java.lang.String.format;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S2160")
 public class ClassSession extends Entity<ClassSessionId> {
+    private static final Duration CANCELLATION_WINDOW = Duration.ofHours(2);
     private final String name;
     private final ClassTime time;
     private final int capacity;
@@ -85,6 +87,8 @@ public class ClassSession extends Entity<ClassSessionId> {
     }
 
     public CancellationOutcome cancel(MemberId memberId, LocalDateTime now) {
-        throw new UnsupportedOperationException("Jeszcze nie zaimplementowano");
+        enrolled.remove(memberId);
+        LocalDateTime deadline = time.start().minus(CANCELLATION_WINDOW);
+        return now.isAfter(deadline) ? CancellationOutcome.LATE : CancellationOutcome.ON_TIME;
     }
 }
