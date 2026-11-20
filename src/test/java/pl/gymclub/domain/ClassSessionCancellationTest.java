@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -13,8 +16,12 @@ class ClassSessionCancellationTest {
     private static final ClassTime TIME = new ClassTime(START, Duration.ofHours(1));
     private static final LocalDateTime ENROLLMENT_TIME = START.minusDays(2);
 
+    private static ClassSession newSession(int capacity) {
+        return new ClassSession(ClassSessionId.generate(), "Joga", TIME, capacity);
+    }
+
     private static ClassSession sessionWithMember(MemberId member) {
-        ClassSession session = new ClassSession(ClassSessionId.generate(), "Joga", TIME, 10);
+        ClassSession session = newSession(10);
         session.enroll(member, ENROLLMENT_TIME);
         return session;
     }
@@ -57,5 +64,39 @@ class ClassSessionCancellationTest {
 
         assertThat(session.isEnrolled(member)).isFalse();
         assertThat(session.freeSpots()).isEqualTo(10);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {180, 60})
+    @DisplayName("Anulowanie oddaje miejsce pierwszej osobie z listy oczekujących")
+    void cancellingPromotesFirstMemberFromWaitingList(long minutesBeforeStart) {
+        ClassSession session = newSession(1);
+        MemberId enrolled = MemberId.generate();
+        MemberId firstWaiting = MemberId.generate();
+        MemberId secondWaiting = MemberId.generate();
+        session.enroll(enrolled, ENROLLMENT_TIME);
+        session.enroll(firstWaiting, ENROLLMENT_TIME);
+        session.enroll(secondWaiting, ENROLLMENT_TIME);
+
+        session.cancel(enrolled, START.minusMinutes(minutesBeforeStart));
+
+        assertThat(session.enrolledMembers()).containsExactly(firstWaiting);
+        assertThat(session.waitingList()).containsExactly(secondWaiting);
+        assertThat(session.freeSpots()).isZero();
+    }
+
+    @Test
+    @DisplayName("Anulowanie obecności przyznaje wolne miejsca w kolejności z listy oczekujących")
+    void successiveCancellationsPromoteMembersInOrderOfWaitingList() {
+        ClassSession session = newSession(2);
+        List<MemberId> enrolled = Stream.generate(MemberId::generate).limit(2).toList();
+        List<MemberId> waiting = Stream.generate(MemberId::generate).limit(2).toList();
+        enrolled.forEach(member -> session.enroll(member, ENROLLMENT_TIME));
+        waiting.forEach(member -> session.enroll(member, ENROLLMENT_TIME));
+
+        enrolled.forEach(member -> session.cancel(member, START.minusHours(5)));
+
+        assertThat(session.enrolledMembers()).containsExactlyElementsOf(waiting);
+        assertThat(session.waitingList()).isEmpty();
     }
 }

@@ -87,8 +87,19 @@ public class ClassSession extends Entity<ClassSessionId> {
     }
 
     public CancellationOutcome cancel(MemberId memberId, LocalDateTime now) {
-        enrolled.remove(memberId);
+        if (enrolled.remove(memberId)) {
+            promoteFirstWaitingMember();
+        }
         LocalDateTime deadline = time.start().minus(CANCELLATION_WINDOW);
         return now.isAfter(deadline) ? CancellationOutcome.LATE : CancellationOutcome.ON_TIME;
+    }
+
+    private void promoteFirstWaitingMember() {
+        waiting.stream()
+                .findFirst()
+                .ifPresent(member -> {
+                    enrolled.add(member);
+                    waiting.remove(member);
+                });
     }
 }
