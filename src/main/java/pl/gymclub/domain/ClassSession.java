@@ -4,6 +4,7 @@ import static java.lang.String.format;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -23,6 +24,7 @@ public class ClassSession extends Entity<ClassSessionId> {
     private final int capacity;
     private final Set<MemberId> enrolled = new LinkedHashSet<>();
     private final Set<MemberId> waiting = new LinkedHashSet<>();
+    private final List<IDomainEvent> events = new ArrayList<>();
 
     public ClassSession(ClassSessionId id, String name, ClassTime time, int capacity) {
         super(id);
@@ -94,12 +96,20 @@ public class ClassSession extends Entity<ClassSessionId> {
         return now.isAfter(deadline) ? CancellationOutcome.LATE : CancellationOutcome.ON_TIME;
     }
 
+    public List<IDomainEvent> pullEvents() {
+        List<IDomainEvent> pulled = List.copyOf(events);
+        events.clear();
+        return pulled;
+    }
+
     private void promoteFirstWaitingMember() {
         waiting.stream()
                 .findFirst()
-                .ifPresent(member -> {
-                    enrolled.add(member);
-                    waiting.remove(member);
+                .ifPresent(promoted -> {
+                    enrolled.add(promoted);
+                    waiting.remove(promoted);
+                    events.add(
+                            new MemberPromotedFromWaitingList(id(), name, promoted, time.start()));
                 });
     }
 }
