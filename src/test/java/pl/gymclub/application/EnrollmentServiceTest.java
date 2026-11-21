@@ -39,7 +39,8 @@ class EnrollmentServiceTest {
             new InMemoryRepository<>();
     private final InMemoryRepository<Pass, PassId> passes = new InMemoryRepository<>();
     private final EnrollmentService service =
-            new EnrollmentService(members, sessions, passes, CLOCK);
+            new EnrollmentService(
+                    members, sessions, passes, EnrollmentChecks.standard(passes, sessions), CLOCK);
 
     private MemberId newMember() {
         Member member = new Member(MemberId.generate(), "Jan Kowalski", false);
