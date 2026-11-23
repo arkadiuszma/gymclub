@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ClassSessionEventsTest {
+class ClassSessionEventTest {
     private static final LocalDateTime START = LocalDateTime.of(2026, 3, 10, 18, 0);
     private static final ClassTime TIME = new ClassTime(START, Duration.ofHours(1));
     private static final LocalDateTime ENROLLMENT_TIME = START.minusDays(2);
