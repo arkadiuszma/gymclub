@@ -10,6 +10,7 @@ import java.time.LocalDate;
  */
 @SuppressWarnings("java:S2160")
 public class EntryPackPass extends Pass {
+    private final int totalEntries;
     private int remainingEntries;
 
     public EntryPackPass(PassId id, MemberId memberId, ValidityPeriod validity, int entries) {
@@ -18,7 +19,12 @@ public class EntryPackPass extends Pass {
             throw new IllegalArgumentException(
                     format("Liczba wejść musi być dodatnia: %s", entries));
         }
+        this.totalEntries = entries;
         this.remainingEntries = entries;
+    }
+
+    public int totalEntries() {
+        return totalEntries;
     }
 
     public int remainingEntries() {
@@ -35,5 +41,12 @@ public class EntryPackPass extends Pass {
             throw new PassInactiveException(date);
         }
         remainingEntries--;
+    }
+
+    public void restoreEntry() {
+        if (remainingEntries >= totalEntries) {
+            throw new IllegalStateException("Wszystkie wejścia z pakietu są już dostępne");
+        }
+        remainingEntries++;
     }
 }

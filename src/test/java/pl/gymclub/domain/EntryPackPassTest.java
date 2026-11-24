@@ -95,4 +95,34 @@ class EntryPackPassTest {
                 .hasMessageContaining(afterEnd.toString());
         assertThat(pass.remainingEntries()).isEqualTo(10);
     }
+
+    @Test
+    @DisplayName("Przywrócenie wejścia zwiększa liczbę pozostałych wejść o jedno")
+    void restoringEntryIncreasesRemainingEntriesByOne() {
+        EntryPackPass pass = newPass(10);
+        pass.useEntryOn(START);
+
+        pass.restoreEntry();
+
+        assertThat(pass.remainingEntries()).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("Przywrócenie wejścia po wyczerpaniu pakietu znów aktywuje karnet")
+    void restoringEntryAfterExhaustionActivatesPassAgain() {
+        EntryPackPass pass = newPass(1);
+        pass.useEntryOn(START);
+
+        pass.restoreEntry();
+
+        assertThat(pass.isActiveOn(START)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Nie można przywrócić więcej wejść, niż było w pakiecie")
+    void restoringMoreEntriesThanPackContainsIsRejected() {
+        EntryPackPass pass = newPass(10);
+
+        assertThatThrownBy(pass::restoreEntry).isInstanceOf(IllegalStateException.class);
+    }
 }

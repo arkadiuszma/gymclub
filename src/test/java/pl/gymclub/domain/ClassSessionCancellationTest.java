@@ -1,6 +1,7 @@
 package pl.gymclub.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -98,5 +99,43 @@ class ClassSessionCancellationTest {
 
         assertThat(session.enrolledMembers()).containsExactlyElementsOf(waiting);
         assertThat(session.waitingList()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Anulowanie przez członka, który nie jest zapisany, zwraca błąd")
+    void cancellingByNotEnrolledMemberIsRejected() {
+        ClassSession session = sessionWithMember(MemberId.generate());
+        MemberId stranger = MemberId.generate();
+        LocalDateTime now = START.minusHours(5);
+
+        assertThatThrownBy(() -> session.cancel(stranger, now))
+                .isInstanceOf(NotEnrolledException.class);
+    }
+
+    @Test
+    @DisplayName("Anulowanie przez członka z listy oczekujących zwraca błąd i nie rusza listy")
+    void cancellingByWaitingMemberIsRejected() {
+        ClassSession session = newSession(1);
+        session.enroll(MemberId.generate(), ENROLLMENT_TIME);
+        MemberId waiting = MemberId.generate();
+        session.enroll(waiting, ENROLLMENT_TIME);
+        LocalDateTime now = START.minusHours(5);
+
+        assertThatThrownBy(() -> session.cancel(waiting, now))
+                .isInstanceOf(NotEnrolledException.class);
+        assertThat(session.waitingList()).containsExactly(waiting);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {0, 30})
+    @DisplayName("Anulowanie w chwili rozpoczęcia lub po rozpoczęciu zajęć zwraca błąd")
+    void cancellingAtOrAfterStartIsRejected(long minutesAfterStart) {
+        MemberId member = MemberId.generate();
+        ClassSession session = sessionWithMember(member);
+        LocalDateTime now = START.plusMinutes(minutesAfterStart);
+
+        assertThatThrownBy(() -> session.cancel(member, now))
+                .isInstanceOf(ClassAlreadyStartedException.class);
+        assertThat(session.isEnrolled(member)).isTrue();
     }
 }
