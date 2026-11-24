@@ -15,6 +15,7 @@ import pl.gymclub.domain.AlreadyEnrolledException;
 import pl.gymclub.domain.ClassSession;
 import pl.gymclub.domain.ClassSessionId;
 import pl.gymclub.domain.ClassTime;
+import pl.gymclub.domain.EnrollmentBlockedException;
 import pl.gymclub.domain.EnrollmentResult;
 import pl.gymclub.domain.EntityNotFoundException;
 import pl.gymclub.domain.EntryPackPass;
@@ -40,7 +41,11 @@ class EnrollmentServiceTest {
     private final InMemoryRepository<Pass, PassId> passes = new InMemoryRepository<>();
     private final EnrollmentService service =
             new EnrollmentService(
-                    members, sessions, passes, EnrollmentChecks.standard(passes, sessions), CLOCK);
+                    members,
+                    sessions,
+                    passes,
+                    EnrollmentChecks.standard(passes, sessions, CLOCK),
+                    CLOCK);
 
     private MemberId newMember() {
         Member member = new Member(MemberId.generate(), "Jan Kowalski", false);
@@ -161,5 +166,19 @@ class EnrollmentServiceTest {
                 .isInstanceOf(EntityNotFoundException.class);
         assertThatThrownBy(() -> service.enroll(knownMember, unknownSession))
                 .isInstanceOf(EntityNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Członek z blokadą zapisów z powodu nieobecności nie może się zapisać")
+    void blockedMemberCannotEnroll() {
+        MemberId memberId = memberWithTimePass();
+        Member member = members.findById(memberId).orElseThrow();
+        member.recordAbsence(LocalDate.of(2026, 3, 2));
+        member.recordAbsence(LocalDate.of(2026, 3, 3));
+        member.recordAbsence(LocalDate.of(2026, 3, 4));
+        ClassSessionId sessionId = newSession(CLASS_START, 10).id();
+
+        assertThatThrownBy(() -> service.enroll(memberId, sessionId))
+                .isInstanceOf(EnrollmentBlockedException.class);
     }
 }

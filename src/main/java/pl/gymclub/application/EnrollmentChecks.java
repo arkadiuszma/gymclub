@@ -1,5 +1,6 @@
 package pl.gymclub.application;
 
+import java.time.Clock;
 import pl.gymclub.domain.ClassSession;
 import pl.gymclub.domain.ClassSessionId;
 import pl.gymclub.domain.IRepository;
@@ -11,9 +12,11 @@ public final class EnrollmentChecks {
     private EnrollmentChecks() {}
 
     public static EnrollmentCheck standard(
-            IRepository<Pass, PassId> passes, IRepository<ClassSession, ClassSessionId> sessions) {
-        EnrollmentCheck first = new ActivePassCheck(passes);
-        first.linkWith(new TimeCollisionCheck(sessions));
+            IRepository<Pass, PassId> passes,
+            IRepository<ClassSession, ClassSessionId> sessions,
+            Clock clock) {
+        EnrollmentCheck first = new MemberBlockCheck(clock);
+        first.linkWith(new ActivePassCheck(passes)).linkWith(new TimeCollisionCheck(sessions));
         return first;
     }
 }
