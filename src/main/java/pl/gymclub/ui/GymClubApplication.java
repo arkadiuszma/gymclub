@@ -5,6 +5,7 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.List;
 import pl.gymclub.application.EnrollmentChecks;
 import pl.gymclub.application.EnrollmentService;
 import pl.gymclub.domain.ClassSession;
@@ -37,6 +38,8 @@ public final class GymClubApplication {
         BufferedReader in =
                 new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
-        new ConsoleMenu(in, out, enrollmentService, members, sessions).run();
+        ConsoleIO io = new ConsoleIO(in, out);
+        List<IMenuAction> actions = List.of(new EnrollAction(enrollmentService, members, sessions));
+        new ConsoleMenu(io, actions).run();
     }
 }

@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pl.gymclub.application.EnrollmentChecks;
@@ -47,11 +48,34 @@ class ConsoleMenuTest {
                     CLOCK);
     private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 
-    private String run(String input) {
+    private static final class FakeAction implements IMenuAction {
+        private final String title;
+        private int runs;
+
+        FakeAction(String title) {
+            this.title = title;
+        }
+
+        @Override
+        public String title() {
+            return title;
+        }
+
+        @Override
+        public void run(ConsoleIO io) {
+            runs++;
+        }
+    }
+
+    private String runWith(String input, IMenuAction... actions) {
         PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
         BufferedReader in = new BufferedReader(new StringReader(input));
-        new ConsoleMenu(in, out, service, members, sessions).run();
+        new ConsoleMenu(new ConsoleIO(in, out), List.of(actions)).run();
         return bytes.toString(StandardCharsets.UTF_8);
+    }
+
+    private String run(String input) {
+        return runWith(input, new EnrollAction(service, members, sessions));
     }
 
     private void addMemberWithoutPass() {
@@ -143,5 +167,25 @@ class ConsoleMenuTest {
 
         assertThat(output).doesNotContain("Zapisano");
         assertThat(session.freeSpots()).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("Menu wyświetla tytuły akcji z numerami")
+    void menuListsActionTitlesWithNumbers() {
+        String output = runWith("0\n", new FakeAction("Pierwsza"), new FakeAction("Druga"));
+
+        assertThat(output).contains("1. Pierwsza", "2. Druga", "0. Wyjście");
+    }
+
+    @Test
+    @DisplayName("Menu uruchamia wybraną akcję i wraca do menu")
+    void menuRunsSelectedActionAndReturnsToMenu() {
+        FakeAction first = new FakeAction("Pierwsza");
+        FakeAction second = new FakeAction("Druga");
+
+        runWith("2\n2\n1\n0\n", first, second);
+
+        assertThat(first.runs).isEqualTo(1);
+        assertThat(second.runs).isEqualTo(2);
     }
 }
