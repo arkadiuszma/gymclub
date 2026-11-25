@@ -15,7 +15,11 @@ import pl.gymclub.domain.ClassSessionId;
 import pl.gymclub.domain.Member;
 import pl.gymclub.domain.MemberId;
 import pl.gymclub.domain.Pass;
+import pl.gymclub.domain.PassFactory;
 import pl.gymclub.domain.PassId;
+import pl.gymclub.domain.PassPriceCalculator;
+import pl.gymclub.domain.StandardPricing;
+import pl.gymclub.domain.StudentPricing;
 import pl.gymclub.infrastructure.InMemoryRepository;
 import pl.gymclub.infrastructure.PromotionNotifier;
 
@@ -47,10 +51,16 @@ public final class GymClubApplication {
         CancellationService cancellationService =
                 new CancellationService(members, sessions, passes, publisher, clock);
 
+        StandardPricing standardPricing = new StandardPricing();
+        PassPriceCalculator priceCalculator =
+                new PassPriceCalculator(standardPricing, new StudentPricing(standardPricing));
+
         List<IMenuAction> actions =
                 List.of(
                         new EnrollAction(enrollmentService, members, sessions),
-                        new CancelAction(cancellationService, members, sessions));
+                        new CancelAction(cancellationService, members, sessions),
+                        new BuyPassAction(
+                                new PassFactory(), priceCalculator, members, passes, clock));
         new ConsoleMenu(new ConsoleIO(in, out), actions).run();
     }
 }
