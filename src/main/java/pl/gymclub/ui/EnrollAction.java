@@ -2,7 +2,6 @@ package pl.gymclub.ui;
 
 import static java.lang.String.format;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import pl.gymclub.application.EnrollmentService;
@@ -15,7 +14,6 @@ import pl.gymclub.domain.Member;
 import pl.gymclub.domain.MemberId;
 
 public class EnrollAction implements IMenuAction {
-    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private final EnrollmentService enrollmentService;
     private final IRepository<Member, MemberId> members;
     private final IRepository<ClassSession, ClassSessionId> sessions;
@@ -46,7 +44,7 @@ public class EnrollAction implements IMenuAction {
         if (member.isEmpty()) {
             return;
         }
-        Optional<ClassSession> session = io.pick("Wybierz zajęcia:", sessionList, this::describe);
+        Optional<ClassSession> session = io.pick("Wybierz zajęcia:", sessionList, Labels::session);
         if (session.isEmpty()) {
             return;
         }
@@ -60,10 +58,5 @@ public class EnrollAction implements IMenuAction {
         } catch (DomainException e) {
             io.println(format("Nie udało się zapisać: %s", e.getMessage()));
         }
-    }
-
-    private String describe(ClassSession session) {
-        String start = FORMAT.format(session.time().start());
-        return format("%s, %s (wolnych miejsc: %d)", session.name(), start, session.freeSpots());
     }
 }
