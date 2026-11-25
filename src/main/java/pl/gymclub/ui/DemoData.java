@@ -41,6 +41,12 @@ public final class DemoData {
         sessions.save(newSession("Joga", tomorrowEvening, 1));
         sessions.save(newSession("Pilates", today.plusDays(2).atTime(10, 0), 10));
         sessions.save(newSession("Crossfit", tomorrowEvening.plusMinutes(30), 10));
+
+        ClassSession spinning = newSession("Spinning", today.minusDays(1).atTime(18, 0), 10);
+        LocalDateTime enrollmentTime = spinning.time().start().minusDays(2);
+        spinning.enroll(jan.id(), enrollmentTime);
+        spinning.enroll(anna.id(), enrollmentTime);
+        sessions.save(spinning);
     }
 
     private static ClassSession newSession(String name, LocalDateTime start, int capacity) {

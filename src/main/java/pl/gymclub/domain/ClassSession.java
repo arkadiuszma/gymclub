@@ -24,6 +24,7 @@ public class ClassSession extends Entity<ClassSessionId> {
     private final int capacity;
     private final Set<MemberId> enrolled = new LinkedHashSet<>();
     private final Set<MemberId> waiting = new LinkedHashSet<>();
+    private final Set<MemberId> absent = new LinkedHashSet<>();
     private final List<IDomainEvent> events = new ArrayList<>();
 
     public ClassSession(ClassSessionId id, String name, ClassTime time, int capacity) {
@@ -98,6 +99,22 @@ public class ClassSession extends Entity<ClassSessionId> {
         promoteFirstWaitingMember();
         LocalDateTime deadline = time.start().minus(CANCELLATION_WINDOW);
         return now.isAfter(deadline) ? CancellationOutcome.LATE : CancellationOutcome.ON_TIME;
+    }
+
+    public boolean isAbsent(MemberId memberId) {
+        return absent.contains(memberId);
+    }
+
+    public void markAbsent(MemberId memberId, LocalDateTime now) {
+        if (!time.hasStartedBy(now)) {
+            throw new ClassNotStartedYetException(time.start());
+        }
+        if (!enrolled.contains(memberId)) {
+            throw new NotEnrolledException();
+        }
+        if (!absent.add(memberId)) {
+            throw new AlreadyMarkedAbsentException();
+        }
     }
 
     public List<IDomainEvent> pullEvents() {

@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.List;
+import pl.gymclub.application.AbsenceService;
 import pl.gymclub.application.CancellationService;
 import pl.gymclub.application.DomainEventPublisher;
 import pl.gymclub.application.EnrollmentChecks;
@@ -60,7 +61,12 @@ public final class GymClubApplication {
                         new EnrollAction(enrollmentService, members, sessions),
                         new CancelAction(cancellationService, members, sessions),
                         new BuyPassAction(
-                                new PassFactory(), priceCalculator, members, passes, clock));
+                                new PassFactory(), priceCalculator, members, passes, clock),
+                        new MarkAbsenceAction(
+                                new AbsenceService(members, sessions, clock),
+                                members,
+                                sessions,
+                                clock));
         new ConsoleMenu(new ConsoleIO(in, out), actions).run();
     }
 }

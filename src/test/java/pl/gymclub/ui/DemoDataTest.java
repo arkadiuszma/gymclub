@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pl.gymclub.application.EnrollmentChecks;
@@ -62,17 +63,19 @@ class DemoDataTest {
                 .containsExactly("Jan Kowalski", "Anna Nowak", "Piotr Zieliński");
         assertThat(sessions.findAll())
                 .extracting(ClassSession::name)
-                .containsExactly("Joga", "Pilates", "Crossfit");
+                .containsExactly("Joga", "Pilates", "Crossfit", "Spinning");
         assertThat(passes.findAll()).hasSize(2);
     }
 
     @Test
-    @DisplayName("Wszystkie zajęcia demonstracyjne są w przyszłości")
-    void allDemoClassesAreInTheFuture() {
+    @DisplayName("Zajęcia demonstracyjne są w przyszłości, poza Spinningiem, który już się odbył")
+    void demoClassesAreInTheFutureExceptAlreadyHeldSpinning() {
         LocalDateTime now = LocalDateTime.now(CLOCK);
+        List<ClassSession> all = sessions.findAll();
 
-        assertThat(sessions.findAll())
+        assertThat(all.subList(0, 3))
                 .allSatisfy(session -> assertThat(session.time().start()).isAfter(now));
+        assertThat(all.get(3).time().start()).isBefore(now);
     }
 
     @Test
