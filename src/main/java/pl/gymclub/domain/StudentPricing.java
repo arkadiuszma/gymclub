@@ -3,11 +3,11 @@ package pl.gymclub.domain;
 import java.math.BigDecimal;
 import java.util.Objects;
 
-public class StudentPricing implements PricingStrategy {
+public class StudentPricing implements IPricingStrategy {
     private static final BigDecimal STUDENT_FACTOR = new BigDecimal("0.80");
-    private final PricingStrategy base;
+    private final IPricingStrategy base;
 
-    public StudentPricing(PricingStrategy base) {
+    public StudentPricing(IPricingStrategy base) {
         this.base = Objects.requireNonNull(base, "Cennik bazowy nie może być pusty");
     }
 
