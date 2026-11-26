@@ -49,4 +49,19 @@ public class EntryPackPass extends Pass {
         }
         remainingEntries++;
     }
+
+    @Override
+    public void registerUsageOn(LocalDate date) {
+        useEntryOn(date);
+    }
+
+    @Override
+    public boolean canRefundUsage() {
+        return remainingEntries < totalEntries;
+    }
+
+    @Override
+    public void refundUsage() {
+        restoreEntry();
+    }
 }

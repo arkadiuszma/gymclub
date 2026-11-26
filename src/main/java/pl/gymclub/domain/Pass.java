@@ -33,4 +33,10 @@ public abstract class Pass extends Entity<PassId> {
     protected void replaceValidity(ValidityPeriod updated) {
         this.validity = Objects.requireNonNull(updated, "Okres ważności nie może być pusty");
     }
+
+    public abstract void registerUsageOn(LocalDate date);
+
+    public abstract boolean canRefundUsage();
+
+    public abstract void refundUsage();
 }
