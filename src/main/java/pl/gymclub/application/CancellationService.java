@@ -7,7 +7,6 @@ import pl.gymclub.domain.CancellationOutcome;
 import pl.gymclub.domain.ClassSession;
 import pl.gymclub.domain.ClassSessionId;
 import pl.gymclub.domain.EntityNotFoundException;
-import pl.gymclub.domain.EntryPackPass;
 import pl.gymclub.domain.IRepository;
 import pl.gymclub.domain.Member;
 import pl.gymclub.domain.MemberId;
@@ -47,23 +46,21 @@ public class CancellationService {
         CancellationOutcome outcome = session.cancel(memberId, LocalDateTime.now(clock));
 
         if (outcome == CancellationOutcome.ON_TIME) {
-            restoreEntry(memberId, session.time().start().toLocalDate());
+            refundUsage(memberId, session.time().start().toLocalDate());
         }
         sessions.save(session);
         publisher.publishAll(session.pullEvents());
         return outcome;
     }
 
-    private void restoreEntry(MemberId memberId, LocalDate classDate) {
+    private void refundUsage(MemberId memberId, LocalDate classDate) {
         passes.findAll().stream()
                 .filter(pass -> pass.memberId().equals(memberId))
                 .filter(pass -> pass.validity().contains(classDate))
-                .filter(EntryPackPass.class::isInstance)
-                .map(EntryPackPass.class::cast)
-                .filter(pass -> pass.remainingEntries() < pass.totalEntries())
+                .filter(Pass::canRefundUsage)
                 .findFirst()
                 .ifPresent(pass -> {
-                    pass.restoreEntry();
+                    pass.refundUsage();
                     passes.save(pass);
                 });
     }

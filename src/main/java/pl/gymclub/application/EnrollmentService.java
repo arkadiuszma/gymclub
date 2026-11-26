@@ -6,7 +6,6 @@ import pl.gymclub.domain.ClassSession;
 import pl.gymclub.domain.ClassSessionId;
 import pl.gymclub.domain.EnrollmentResult;
 import pl.gymclub.domain.EntityNotFoundException;
-import pl.gymclub.domain.EntryPackPass;
 import pl.gymclub.domain.IRepository;
 import pl.gymclub.domain.Member;
 import pl.gymclub.domain.MemberId;
@@ -50,9 +49,7 @@ public class EnrollmentService {
 
         Pass activePass = context.activePass();
         EnrollmentResult result = session.enroll(member.id(), LocalDateTime.now(clock));
-        if (activePass instanceof EntryPackPass entryPack) {
-            entryPack.useEntryOn(context.classDate());
-        }
+        activePass.registerUsageOn(context.classDate());
         sessions.save(session);
         passes.save(activePass);
         return result;
