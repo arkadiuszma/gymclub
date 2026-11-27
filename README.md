@@ -120,7 +120,7 @@ Obiekty są składane ręcznie w `GymClubApplication` (bez kontenera wstrzykiwan
 - **Łańcuch zobowiązań:** kontrole przed zapisem (`EnrollmentCheck`, `MemberBlockCheck`,
   `ActivePassCheck`, `TimeCollisionCheck`).
 - **Strategia:** cenniki (`IPricingStrategy`, `StandardPricing`, `StudentPricing`).
-- **Obserwator:** `DomainEventPublisher`, `DomainEventListener`, `PromotionNotifier`.
+- **Obserwator:** `DomainEventPublisher`, `IDomainEventListener`, `PromotionNotifier`.
 - **Fabryka:** `PassFactory`.
 
 ## Znane uproszczenia

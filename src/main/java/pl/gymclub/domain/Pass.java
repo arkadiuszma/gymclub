@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Porównanie karnet opiera się wyłącznie na identyfikatorze dziedziczącym z {@link Entity}. Pola z
+ * Porównanie karnetu opiera się wyłącznie na identyfikatorze dziedziczącym z {@link Entity}. Pola z
  * danymi celowo nie biorą udziału w equals.
  */
 @SuppressWarnings("java:S2160")

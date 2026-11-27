@@ -8,8 +8,6 @@ import java.util.Objects;
 
 public record Money(BigDecimal amount) {
 
-    public static final Money ZERO = new Money(BigDecimal.ZERO);
-
     public Money {
         Objects.requireNonNull(amount, "Kwota nie może być pusta");
         if (amount.signum() < 0) {

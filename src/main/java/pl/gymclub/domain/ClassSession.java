@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Zajęcia grupowe mają ograniczoną liczbą miejsc. Agregat pilnuje limitu miejsc i tego, że członek
+ * Zajęcia grupowe mają ograniczoną liczbę miejsc. Agregat pilnuje limitu miejsc i tego, że członek
  * nie zapisze się dwa razy. Po przekraczaniu liczby wolnych miejsc członek zostaje zapisany na
  * listę oczekującą. Porównanie zajęć grupowych opiera się wyłącznie na identyfikatorze
  * dziedziczącym z {@link Entity}. Pola z danymi celowo nie biorą udziału w equals.

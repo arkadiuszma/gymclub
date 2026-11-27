@@ -24,12 +24,6 @@ class MoneyTest {
     }
 
     @Test
-    @DisplayName("Stała ZERO ma kwotę zero")
-    void zeroConstantHasZeroAmount() {
-        assertThat(Money.of("0.00")).isEqualTo(Money.ZERO);
-    }
-
-    @Test
     @DisplayName("Ujemna kwota zwraca błąd")
     void negativeAmountIsRejected() {
         assertThatThrownBy(() -> Money.of("-0.01")).isInstanceOf(IllegalArgumentException.class);
